@@ -1,6 +1,7 @@
 [build]
   publish = "site"
   functions = "netlify/functions"
+  command = "PYTHONPATH=src python3 scripts/prepare_live_api.py"
 
 [functions]
   node_bundler = "esbuild"

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from faker import Faker
 
+from .api import serve
 from .geo_fl import CITIES, CLINIC_KINDS, SPECIALTIES
 from .meds import FORMULARY
 
@@ -351,9 +352,16 @@ def main(argv=None) -> int:
 
     sub.add_parser("fetch-synthea", help="Download MITRE Synthea 100-patient CSV sample")
 
+    serve_p = sub.add_parser("serve", help="Serve the live read-only synthetic API")
+    serve_p.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
+    serve_p.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8787")))
+
     args = p.parse_args(argv)
     if args.cmd == "fetch-synthea":
         fetch_synthea_sample(ROOT / "data" / "synthea")
+        return 0
+    if args.cmd == "serve":
+        serve(args.host, args.port)
         return 0
 
     bundle = generate(

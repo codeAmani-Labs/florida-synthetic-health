@@ -3,8 +3,10 @@ info:
   title: Florida Synthetic Health API
   version: "1.0.0"
   description: >
-    Read-only static resources for invented Florida health-tech fixtures.
+    Read-only resources for invented Florida health-tech fixtures.
     Not PHI. Identifiers are invalid by construction.
+    Same paths and fields on the live Netlify API, the local server,
+    and the GitHub Pages static JSON.
   contact:
     name: CODEAMANI LABS LLC
     url: https://codeamanilabs.org
@@ -13,8 +15,12 @@ info:
     name: Apache-2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html
 servers:
+  - url: https://testdata.dosevault.health/api/v1
+    description: Live read API (Netlify Functions)
   - url: https://codeamani-labs.github.io/florida-synthetic-health/api/v1
     description: GitHub Pages static JSON
+  - url: http://127.0.0.1:8787/api/v1
+    description: Local live API (`python -m florida_seed serve`)
 paths:
   /stats.json:
     get:

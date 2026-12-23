@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>API &amp; resources — Florida Synthetic Health</title>
-  <meta name="description" content="Static JSON API, OpenAPI, Python CLI, and SQL schema for Florida synthetic health seed data.">
+  <meta name="description" content="Live and static JSON API, OpenAPI, Python CLI, and SQL schema for Florida synthetic health seed data.">
   <link rel="canonical" href="https://codeamani-labs.github.io/florida-synthetic-health/api/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,19 +28,22 @@
     </div>
   </header>
   <main id="main" class="wrap prose">
-    <p class="badge">v1 static resources</p>
+    <p class="badge">v1 read-only resources</p>
     <h1>API &amp; resources</h1>
-    <p class="lede">Public, read-only JSON on GitHub Pages plus the Python generator and SQL schema. All payloads are synthetic. Do not send these identifiers to a live EHR as if they were real.</p>
+    <p class="lede">Public, read-only JSON from the live API or GitHub Pages, plus the Python generator and SQL schema. All payloads are synthetic. Do not send these identifiers to a live EHR as if they were real.</p>
     <p class="toc">
       <a href="#http">HTTP JSON</a>
+      <a href="#local">Local live API</a>
       <a href="#openapi">OpenAPI</a>
       <a href="#python">Python CLI</a>
       <a href="#sql">SQL</a>
       <a href="#csv">CSV</a>
     </p>
 
-    <h2 id="http">HTTP JSON (GitHub Pages)</h2>
-    <p>Base URL:</p>
+    <h2 id="http">HTTP JSON</h2>
+    <p>Same paths and fields everywhere. Live Netlify base URL:</p>
+    <pre><code>https://testdata.dosevault.health/api/v1</code></pre>
+    <p>Static GitHub Pages fallback:</p>
     <pre><code>https://codeamani-labs.github.io/florida-synthetic-health/api/v1</code></pre>
     <table>
       <thead><tr><th>Resource</th><th>Method</th><th>Path</th></tr></thead>
@@ -50,9 +53,17 @@
         <tr><td>OpenAPI 3</td><td>GET</td><td><a href="v1/openapi.yaml"><code>/openapi.yaml</code></a></td></tr>
       </tbody>
     </table>
-    <p>The drug catalog is the 40 invented generics (class, indication, dose, route, sig, PRN, NDC-shaped token). Full 10k patient rows stay in your own Postgres after <code>florida_seed seed --load</code> — they are not published as a public dump.</p>
-<pre><code>curl -sS https://codeamani-labs.github.io/florida-synthetic-health/api/v1/stats.json
+    <p>The drug catalog is the 40 invented generics (class, indication, dose, route, sig, PRN, NDC-shaped token). Full 10k patient rows stay in your own Postgres after <code>florida_seed seed --load</code> — they are not published as a public dump. The live API does not read a database and does not accept writes.</p>
+<pre><code>curl -sS https://testdata.dosevault.health/api/v1/stats.json
 curl -sS https://codeamani-labs.github.io/florida-synthetic-health/api/v1/drugs.json | head</code></pre>
+
+    <h2 id="local">Local live API</h2>
+    <p>Serve the same resources on your machine:</p>
+<pre><code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+PYTHONPATH=src .venv/bin/python -m florida_seed serve
+curl -sS http://127.0.0.1:8787/api/v1/stats.json
+curl -sS http://127.0.0.1:8787/api/v1/drugs.json | head</code></pre>
+    <p>Netlify deploy runs <code>PYTHONPATH=src python3 scripts/prepare_live_api.py</code>, then publishes the site and the read-only Function for these paths.</p>
 
     <h2 id="openapi">OpenAPI</h2>
     <p>Machine-readable contract: <a href="v1/openapi.yaml"><code>api/v1/openapi.yaml</code></a>. Import it into any OpenAPI viewer. Responses always include <code>"synthetic": true</code>.</p>
@@ -64,6 +75,7 @@ curl -sS https://codeamani-labs.github.io/florida-synthetic-health/api/v1/drugs.
       <tbody>
         <tr><td><code>seed --csv-only</code></td><td>Write CSV under <code>data/generated/</code></td></tr>
         <tr><td><code>seed --load</code></td><td>COPY into <code>DATABASE_URL</code> or <code>NEON_SYNTHETIC_DATABASE_URL</code></td></tr>
+        <tr><td><code>serve</code></td><td>Live read-only API on port 8787</td></tr>
         <tr><td><code>fetch-synthea</code></td><td>Download MITRE’s 100-patient CSV sample</td></tr>
       </tbody>
     </table>
