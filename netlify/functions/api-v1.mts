@@ -1,14 +1,18 @@
 /**
  * Live read-only v1 resources. Invented fixtures only. Not PHI.
- * Same paths and fields as the static JSON under site/api/v1.
+ * stats and drugs read dosevault_synthetic when the reader URL is set.
+ * Otherwise they serve the catalog baked at build time.
+ * OpenAPI stays a file. Patient rows are not served.
  */
 import formulary from "./generated/formulary.json";
 import openapi from "./generated/openapi.json";
 import stats from "./generated/stats.json";
+import { readDrugs, readStats, readerUrl, refusalReason } from "../../lib/synthetic-db.mjs";
 
 type Resource = "stats" | "drugs" | "openapi";
 
 const NOTICE = "Invented generics. Not real INNs or marketed products. Not PHI.";
+const PUBLIC_CACHE = "public, max-age=60";
 
 function resourceFromPath(pathname: string): Resource | null {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -35,67 +39,91 @@ function drugsDocument() {
   };
 }
 
-function payloadFor(resource: Resource): { body: string; contentType: string } {
-  switch (resource) {
-    case "stats":
-      return {
-        body: JSON.stringify(stats),
-        contentType: "application/json; charset=utf-8",
-      };
-    case "drugs":
-      return {
-        body: JSON.stringify(drugsDocument()),
-        contentType: "application/json; charset=utf-8",
-      };
-    case "openapi":
-      return {
-        body: openapi.yaml,
-        contentType: "application/yaml; charset=utf-8",
-      };
-    default: {
-      const exhaustive: never = resource;
-      return exhaustive;
-    }
-  }
-}
-
-function headers(contentType: string): HeadersInit {
+function headers(contentType: string, cacheControl = "no-store"): HeadersInit {
   return {
     "Content-Type": contentType,
     "X-Synthetic": "true",
-    "Cache-Control": "no-store",
+    "Cache-Control": cacheControl,
   };
+}
+
+function jsonResponse(body: unknown, status: number, cacheControl = "no-store") {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: headers("application/json; charset=utf-8", cacheControl),
+  });
+}
+
+function unavailable() {
+  return jsonResponse(
+    {
+      synthetic: true,
+      error: "Unavailable",
+      notice: "Read-only synthetic resources only. Not PHI.",
+    },
+    503,
+  );
+}
+
+async function liveBody(resource: Exclude<Resource, "openapi">): Promise<{ body: string; cacheControl: string }> {
+  const url = readerUrl();
+  if (!url) {
+    if (resource === "stats") {
+      return { body: JSON.stringify(stats), cacheControl: "no-store" };
+    }
+    return { body: JSON.stringify(drugsDocument()), cacheControl: "no-store" };
+  }
+  if (refusalReason(url)) return Promise.reject(unavailable());
+  try {
+    const document = resource === "stats" ? await readStats(url) : await readDrugs(url);
+    return { body: JSON.stringify(document), cacheControl: PUBLIC_CACHE };
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    throw unavailable();
+  }
 }
 
 export default async (req: Request) => {
   const resource = resourceFromPath(new URL(req.url).pathname);
   if (!resource) {
-    return new Response(
-      JSON.stringify({
+    return jsonResponse(
+      {
         synthetic: true,
         error: "Not found",
         notice: "Read-only synthetic resources only. Not PHI.",
-      }),
-      { status: 404, headers: headers("application/json; charset=utf-8") },
+      },
+      404,
     );
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") {
-    return new Response(
-      JSON.stringify({
+    return jsonResponse(
+      {
         synthetic: true,
         error: "Method not allowed",
         notice: "This API is read-only.",
-      }),
-      { status: 405, headers: headers("application/json; charset=utf-8") },
+      },
+      405,
     );
   }
 
-  const payload = payloadFor(resource);
-  return new Response(req.method === "HEAD" ? null : payload.body, {
-    status: 200,
-    headers: headers(payload.contentType),
-  });
+  if (resource === "openapi") {
+    return new Response(req.method === "HEAD" ? null : openapi.yaml, {
+      status: 200,
+      headers: headers("application/yaml; charset=utf-8"),
+    });
+  }
+
+  try {
+    const payload = await liveBody(resource);
+    return new Response(req.method === "HEAD" ? null : payload.body, {
+      status: 200,
+      headers: headers("application/json; charset=utf-8", payload.cacheControl),
+    });
+  } catch (error) {
+    if (error instanceof Response) return error;
+    return unavailable();
+  }
 };
 
 export const config = {

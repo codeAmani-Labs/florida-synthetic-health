@@ -11,3 +11,4 @@ data/synthea/
 
 # Local Netlify folder
 .netlify
+node_modules/

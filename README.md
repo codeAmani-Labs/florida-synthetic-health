@@ -57,7 +57,7 @@ CSV lands in `data/generated/` (gitignored). Default scale is **10,000 patients*
 
 ## Live API
 
-The public contract is still read-only `GET /api/v1/stats.json` and `GET /api/v1/drugs.json` (plus `/api/v1/openapi.yaml`). Responses keep `"synthetic": true` and the same fields as the static files. The live API does **not** publish patient rows, does **not** read a database, and does **not** accept writes.
+The public contract is still read-only `GET /api/v1/stats.json` and `GET /api/v1/drugs.json` (plus `/api/v1/openapi.yaml`). Responses keep `"synthetic": true` and the same fields as the static files. The live API does **not** publish patient rows and does **not** accept writes.
 
 Run it locally:
 
@@ -71,7 +71,7 @@ curl -sS http://127.0.0.1:8787/api/v1/drugs.json | head
 
 Optional: `HOST` / `PORT`, or `--host` / `--port`.
 
-On Netlify (`testdata.dosevault.health`), those same paths are served by a Function built from the Python catalog (`PYTHONPATH=src python3 scripts/prepare_live_api.py` during the site build). GitHub Pages continues to publish the static JSON for hosts that cannot run Functions.
+On Netlify (`https://testdata-dosevault.netlify.app`), `stats.json` and `drugs.json` are read from the training database when `NEON_SYNTHETIC_DATABASE_URL_READER` is set. That URL is the `SELECT`-only role `dosevault_api_reader` on Neon project `dosevault-synthetic`. Vault name: `dosevault/NEON_SYNTHETIC_DATABASE_URL_READER`. The function refuses a URL that names `medtrack` or `steep-water-27074984`. With the variable unset, the function serves the catalog baked by `PYTHONPATH=src python3 scripts/prepare_live_api.py`. OpenAPI stays a file. GitHub Pages continues to publish the static JSON. Production on `testdata-dosevault` already has the reader secret.
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
@@ -104,6 +104,8 @@ flowchart LR
   Synthea[Optional MITRE Synthea CSV] --> Gen
   Gen --> CSV[data/generated CSV]
   Gen --> PG[(Postgres training DB)]
+  PG --> API[Netlify stats and drugs]
+  Catalog[Baked catalog] --> Pages[GitHub Pages]
   PG -.->|never| Prod[HIPAA production]
 ```
 

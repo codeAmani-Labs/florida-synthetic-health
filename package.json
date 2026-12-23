@@ -1,0 +1,9 @@
+{
+  "name": "florida-synthetic-health",
+  "private": true,
+  "type": "module",
+  "description": "Public synthetic API function dependencies. Not a published package.",
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  }
+}
