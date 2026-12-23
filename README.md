@@ -55,6 +55,28 @@ PYTHONPATH=src .venv/bin/python -m florida_seed seed --patients 10000 --seed 42 
 
 CSV lands in `data/generated/` (gitignored). Default scale is **10,000 patients**, ~800 group homes, 400 clinics, 300 pharmacies, 2,500 providers.
 
+## Live API
+
+The public contract is still read-only `GET /api/v1/stats.json` and `GET /api/v1/drugs.json` (plus `/api/v1/openapi.yaml`). Responses keep `"synthetic": true` and the same fields as the static files. The live API does **not** publish patient rows, does **not** read a database, and does **not** accept writes.
+
+Run it locally:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+PYTHONPATH=src .venv/bin/python -m florida_seed serve
+# in another terminal:
+curl -sS http://127.0.0.1:8787/api/v1/stats.json
+curl -sS http://127.0.0.1:8787/api/v1/drugs.json | head
+```
+
+Optional: `HOST` / `PORT`, or `--host` / `--port`.
+
+On Netlify (`testdata.dosevault.health`), those same paths are served by a Function built from the Python catalog (`PYTHONPATH=src python3 scripts/prepare_live_api.py` during the site build). GitHub Pages continues to publish the static JSON for hosts that cannot run Functions.
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
 Optional clinical overlay from MITRE [Synthea](https://github.com/synthetichealth/synthea) (Apache-2.0):
 
 ```bash

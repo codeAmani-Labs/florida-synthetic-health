@@ -1,0 +1,21 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python3 -m pip install -r requirements.txt
+      - name: Prepare live API payloads
+        run: PYTHONPATH=src python3 scripts/prepare_live_api.py
+      - name: Run tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
