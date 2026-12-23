@@ -41,9 +41,9 @@
     </p>
 
     <h2 id="http">HTTP JSON</h2>
-    <p>Same paths and fields everywhere. Live Netlify base URL:</p>
-    <pre><code>https://testdata.dosevault.health/api/v1</code></pre>
-    <p>Static GitHub Pages fallback:</p>
+    <p>Same paths and fields on the live function and the static fallback. Live Netlify base URL:</p>
+    <pre><code>https://testdata-dosevault.netlify.app/api/v1</code></pre>
+    <p>Static GitHub Pages fallback (baked catalog, not the training database):</p>
     <pre><code>https://codeamani-labs.github.io/florida-synthetic-health/api/v1</code></pre>
     <table>
       <thead><tr><th>Resource</th><th>Method</th><th>Path</th></tr></thead>
@@ -53,8 +53,8 @@
         <tr><td>OpenAPI 3</td><td>GET</td><td><a href="v1/openapi.yaml"><code>/openapi.yaml</code></a></td></tr>
       </tbody>
     </table>
-    <p>The drug catalog is the 40 invented generics (class, indication, dose, route, sig, PRN, NDC-shaped token). Full 10k patient rows stay in your own Postgres after <code>florida_seed seed --load</code> — they are not published as a public dump. The live API does not read a database and does not accept writes.</p>
-<pre><code>curl -sS https://testdata.dosevault.health/api/v1/stats.json
+    <p><code>stats.json</code> and <code>drugs.json</code> are read from Neon database <code>dosevault_synthetic</code> with the <code>SELECT</code>-only role <code>dosevault_api_reader</code>. The current training seed is 42: 100 patients, 8 group homes, 25 providers, 4 clinics, 3 pharmacies, 40 catalog drugs, and 400 medications. Patient rows are not a public route. Writes return 405. A URL that names <code>medtrack</code> or <code>steep-water-27074984</code> is refused. GitHub Pages still serves the baked catalog.</p>
+<pre><code>curl -sS https://testdata-dosevault.netlify.app/api/v1/stats.json
 curl -sS https://codeamani-labs.github.io/florida-synthetic-health/api/v1/drugs.json | head</code></pre>
 
     <h2 id="local">Local live API</h2>
@@ -63,7 +63,7 @@ curl -sS https://codeamani-labs.github.io/florida-synthetic-health/api/v1/drugs.
 PYTHONPATH=src .venv/bin/python -m florida_seed serve
 curl -sS http://127.0.0.1:8787/api/v1/stats.json
 curl -sS http://127.0.0.1:8787/api/v1/drugs.json | head</code></pre>
-    <p>Netlify deploy runs <code>PYTHONPATH=src python3 scripts/prepare_live_api.py</code>, then publishes the site and the read-only Function for these paths.</p>
+    <p>Netlify still runs <code>PYTHONPATH=src python3 scripts/prepare_live_api.py</code> for the baked files. The production function reads the training database when <code>NEON_SYNTHETIC_DATABASE_URL_READER</code> is set. Local <code>serve</code> keeps the baked builders.</p>
 
     <h2 id="openapi">OpenAPI</h2>
     <p>Machine-readable contract: <a href="v1/openapi.yaml"><code>api/v1/openapi.yaml</code></a>. Import it into any OpenAPI viewer. Responses always include <code>"synthetic": true</code>.</p>

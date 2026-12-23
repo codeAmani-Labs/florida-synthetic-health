@@ -38,10 +38,10 @@
           <a class="btn btn-ghost" href="api/">API resources</a>
           <a class="btn btn-ghost" href="contact/">Request custom data</a>
         </div>
-        <div class="metrics" aria-label="Default seed counts">
-          <div class="metric"><b>10,000</b><span>patients</span></div>
-          <div class="metric"><b>800</b><span>group homes</span></div>
-          <div class="metric"><b>2,500</b><span>providers</span></div>
+        <div class="metrics" aria-label="Live training database counts">
+          <div class="metric"><b>100</b><span>patients live</span></div>
+          <div class="metric"><b>8</b><span>group homes</span></div>
+          <div class="metric"><b>25</b><span>providers</span></div>
           <div class="metric"><b>40</b><span>fake generics</span></div>
         </div>
       </div>
@@ -60,11 +60,11 @@
         </article>
         <article class="card">
           <h3>Isolated from production</h3>
-          <p>Labs loads this set into a non-HIPAA Neon project. The seeder refuses the DoseVault production database id.</p>
+          <p>The live API reads the non-HIPAA training database <code>dosevault_synthetic</code> (seed 42, 100 patients). The seeder refuses the DoseVault production database id.</p>
         </article>
         <article class="card">
           <h3>Faker + optional Synthea</h3>
-          <p>Default 10k lives are Florida geography + Faker. Optional MITRE Synthea CSV import for richer clinical overlay (Apache-2.0).</p>
+          <p>The generator’s default local run is still 10,000 Florida lives. Optional MITRE Synthea CSV import adds a richer clinical overlay (Apache-2.0).</p>
         </article>
         <article class="card">
           <h3>Full MAR-shaped meds</h3>
