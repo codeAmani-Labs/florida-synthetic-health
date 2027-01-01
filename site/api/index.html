@@ -101,8 +101,9 @@ assert all(d["ndc_synth"].startswith("99999-") for d in FORMULARY)</code></pre>
   </main>
   <footer class="site">
     <div class="wrap">
-      <p>© 2026 <a href="https://codeamanilabs.org">CODEAMANI LABS LLC</a>. Invented data. Not PHI.</p>
+      <p>© <span id="copyright-year">2027</span> <a href="https://codeamanilabs.org">CODEAMANI LABS LLC</a>. Invented data. Not PHI.</p>
     </div>
   </footer>
+  <script>document.getElementById("copyright-year").textContent = new Date().getFullYear();</script>
 </body>
 </html>
