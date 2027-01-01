@@ -84,9 +84,10 @@ PYTHONPATH=src .venv/bin/python -m florida_seed seed --patients 10000 --load</co
   </main>
   <footer class="site">
     <div class="wrap">
-      <p>© 2026 <a href="https://codeamanilabs.org">CODEAMANI LABS LLC</a>. Invented data. Not a registry. Not PHI.</p>
+      <p>© <span id="copyright-year">2027</span> <a href="https://codeamanilabs.org">CODEAMANI LABS LLC</a>. Invented data. Not a registry. Not PHI.</p>
       <p><a href="https://dosevault.health">dosevault.health</a> · <a href="https://github.com/codeAmani-Labs">GitHub org</a></p>
     </div>
   </footer>
+  <script>document.getElementById("copyright-year").textContent = new Date().getFullYear();</script>
 </body>
 </html>
